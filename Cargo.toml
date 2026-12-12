@@ -12,5 +12,5 @@ categories = ["date-and-time", "localization", "command-line-utilities"]
 
 [dependencies]
 chrono = "0.4"
-chinese-lunisolar-calendar = "0.2"
+lunar-lite = { version = "2", default-features = false }
 inquire = { version = "0.9", features = ["date"] }
