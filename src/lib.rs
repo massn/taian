@@ -17,7 +17,7 @@
 //! ```
 
 use chrono::{Datelike, NaiveDate};
-use chinese_lunisolar_calendar::{LunisolarDate, SolarDate};
+use lunar_lite::{SolarDate, solar_to_lunar};
 
 /// Types of Rokuyo
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,15 +91,17 @@ impl std::fmt::Display for Rokuyo {
 /// assert!(rokuyo.is_some());
 /// ```
 pub fn calculate_rokuyo(date: NaiveDate) -> Option<Rokuyo> {
-    // Create solar date
-    let solar_date = SolarDate::from_ymd(date.year() as u16, date.month() as u8, date.day() as u8).ok()?;
-
-    // Convert to lunar calendar
-    let lunisolar_date = LunisolarDate::from_solar_date(solar_date).ok()?;
+    // Convert to the lunar calendar
+    let solar_date = SolarDate {
+        year: date.year(),
+        month: date.month() as u8,
+        day: date.day() as u8,
+    };
+    let lunar_date = solar_to_lunar(solar_date).ok()?;
 
     // Get lunar month and day
-    let lunar_month = lunisolar_date.to_lunar_month().to_u8() as u32;
-    let lunar_day = lunisolar_date.to_lunar_day().to_u8() as u32;
+    let lunar_month = u32::from(lunar_date.month);
+    let lunar_day = u32::from(lunar_date.day);
 
     // Calculate Rokuyo
     // First day of each month: Jan→Sensho, Feb→Tomobiki, Mar→Senbu, Apr→Butsumetsu, May→Taian, Jun→Shakku
@@ -118,6 +120,15 @@ mod tests {
         let date = NaiveDate::from_ymd_opt(2026, 2, 17).unwrap();
         let rokuyo = calculate_rokuyo(date);
         assert_eq!(rokuyo, Some(Rokuyo::Sensho));
+    }
+
+    #[test]
+    fn test_first_day_of_eighth_month_2089() {
+        // September 4, 2089 is the 1st day of the 8th lunar month (Hong Kong
+        // Observatory), so it's Tomobiki
+        let date = NaiveDate::from_ymd_opt(2089, 9, 4).unwrap();
+        let rokuyo = calculate_rokuyo(date);
+        assert_eq!(rokuyo, Some(Rokuyo::Tomobiki));
     }
 
     #[test]

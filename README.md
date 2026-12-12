@@ -10,7 +10,7 @@ Rokuyo is a calendar annotation system that originated in China and is widely us
 
 ## Features
 
-- Accurate lunar calendar calculation (using `chinese-lunisolar-calendar`)
+- Accurate lunar calendar calculation (using [`lunar-lite`](https://crates.io/crates/lunar-lite), checked against the Hong Kong Observatory's tables)
 - Provides both library and CLI
 - Simple and easy-to-use API
 
